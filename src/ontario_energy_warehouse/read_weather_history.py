@@ -2,10 +2,10 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.ontario_energy_warehouse.read_weather import (
+from ontario_energy_warehouse.read_weather import (
     read_weather_file,
 )
-from src.ontario_energy_warehouse.validate_weather_history import (
+from ontario_energy_warehouse.validate_weather_history import (
     validate_weather_completeness,
 )
 from ontario_energy_warehouse.raw_storage import (

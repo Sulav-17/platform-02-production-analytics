@@ -1,7 +1,7 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: ontario-energy-postgres
+    container_name: production-analytics-postgres
     restart: unless-stopped
 
     environment:
@@ -13,7 +13,7 @@ services:
       - "${POSTGRES_PORT}:5432"
 
     volumes:
-      - ontario_energy_postgres_data:/var/lib/postgresql/data
+      - production_analytics_postgres_data:/var/lib/postgresql/data
 
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
@@ -22,4 +22,4 @@ services:
       retries: 10
 
 volumes:
-  ontario_energy_postgres_data:
+  production_analytics_postgres_data:

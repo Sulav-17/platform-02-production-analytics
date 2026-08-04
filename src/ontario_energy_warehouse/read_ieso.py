@@ -1,5 +1,5 @@
 from pathlib import Path
-from src.ontario_energy_warehouse.validate_ieso import validate_ieso_data
+from ontario_energy_warehouse.validate_ieso import validate_ieso_data
 import pandas as pd
 
 from ontario_energy_warehouse.raw_storage import get_raw_root
@@ -55,3 +55,4 @@ if __name__ == "__main__":
     print(f"Hour range: {demand_data['Hour'].min()} to {demand_data['Hour'].max()}")
     print(f"Missing values: {demand_data.isna().sum().sum()}")
     print(f"Duplicate rows: {demand_data.duplicated().sum()}")
+

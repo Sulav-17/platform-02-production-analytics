@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from src.ontario_energy_warehouse.validate_ieso import validate_ieso_data
+from ontario_energy_warehouse.validate_ieso import validate_ieso_data
 
 
 def make_valid_data() -> pd.DataFrame:

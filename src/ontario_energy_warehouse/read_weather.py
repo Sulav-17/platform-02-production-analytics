@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.ontario_energy_warehouse.validate_weather import (
+from ontario_energy_warehouse.validate_weather import (
     validate_weather_data,
 )
 

@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from src.ontario_energy_warehouse.validate_weather_history import (
+from ontario_energy_warehouse.validate_weather_history import (
     validate_weather_completeness,
 )
 
