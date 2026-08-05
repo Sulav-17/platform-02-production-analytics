@@ -1,3 +1,5 @@
+from datetime import date
+
 from ontario_energy_warehouse.download_ieso import download_ieso_file
 from ontario_energy_warehouse.download_weather import (
     download_weather_backfill,
@@ -33,10 +35,36 @@ def download_ieso() -> str:
     return str(file_path)
 
 
-def download_weather() -> None:
-    """Download missing weather history through yesterday."""
+def download_weather(
+    start_date: str | None = None,
+    end_date: str | None = None,
+) -> None:
+    """Download weather incrementally or for an explicit range."""
 
-    download_weather_backfill()
+    resolved_start = start_date or None
+    resolved_end = end_date or None
+
+    if (resolved_start is None) != (resolved_end is None):
+        raise ValueError(
+            "Both weather start_date and end_date must be provided together."
+        )
+
+    parsed_start = (
+        date.fromisoformat(resolved_start)
+        if resolved_start
+        else None
+    )
+    parsed_end = (
+        date.fromisoformat(resolved_end)
+        if resolved_end
+        else None
+    )
+
+    download_weather_backfill(
+        start_date=parsed_start,
+        end_date=parsed_end,
+    )
+
     print("Weather download completed.")
 
 

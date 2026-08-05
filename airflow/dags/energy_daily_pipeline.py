@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 import pendulum
-from airflow.sdk import dag, task
+from airflow.sdk import Param, dag, get_current_context, task
 
 from ontario_energy_warehouse.orchestration import (
     cleanup_raw_files,
@@ -25,6 +25,28 @@ DEFAULT_RETRY_DELAY = timedelta(minutes=2)
     catchup=False,
     max_active_runs=1,
     tags=["energy", "production-analytics"],
+    params={
+        "start_date": Param(
+            None,
+            type=["null", "string"],
+            format="date",
+            title="Weather start date",
+            description=(
+                "Optional backfill start date. "
+                "Provide both dates or leave both blank."
+            ),
+        ),
+        "end_date": Param(
+            None,
+            type=["null", "string"],
+            format="date",
+            title="Weather end date",
+            description=(
+                "Optional backfill end date. "
+                "Provide both dates or leave both blank."
+            ),
+        ),
+    },
 )
 def energy_daily_pipeline():
     @task(
@@ -46,7 +68,13 @@ def energy_daily_pipeline():
         retry_delay=timedelta(minutes=5),
     )
     def fetch_weather():
-        download_weather()
+        context = get_current_context()
+        params = context["params"]
+
+        download_weather(
+            start_date=params.get("start_date"),
+            end_date=params.get("end_date"),
+        )
 
     @task(
         retries=DEFAULT_RETRIES,

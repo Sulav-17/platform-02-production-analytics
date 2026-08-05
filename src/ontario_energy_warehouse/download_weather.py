@@ -130,18 +130,32 @@ def download_weather_month(
     return file_path
 
 
-def download_weather_backfill() -> None:
-    """Download weather from January 1 through yesterday."""
+def download_weather_backfill(
+    start_date: date | None = None,
+    end_date: date | None = None,
+) -> None:
+    """Download weather for a requested range or through yesterday."""
 
-    end_date = date.today() - timedelta(days=1)
-
-    month_ranges = create_month_ranges(
-        START_DATE,
-        end_date,
+    resolved_start = start_date or START_DATE
+    resolved_end = end_date or (
+        date.today() - timedelta(days=1)
     )
 
-    for start_date, range_end in month_ranges:
-        download_weather_month(start_date, range_end)
+    if resolved_end < resolved_start:
+        raise ValueError(
+            "Weather end date cannot be before start date."
+        )
+
+    month_ranges = create_month_ranges(
+        resolved_start,
+        resolved_end,
+    )
+
+    for range_start, range_end in month_ranges:
+        download_weather_month(
+            range_start,
+            range_end,
+        )
 
 
 if __name__ == "__main__":
