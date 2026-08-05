@@ -20,3 +20,13 @@ Thumbs.db
 .env.aws
 
 data/staging/
+
+# Airflow runtime files
+airflow/logs/
+airflow/config/airflow.cfg
+airflow/config/webserver_config.py
+airflow/simple_auth_manager_passwords.json.generated
+.env.airflow
+
+# Temporary pipeline staging
+data/staging/
