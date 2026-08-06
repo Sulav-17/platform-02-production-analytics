@@ -1,0 +1,71 @@
+version: 2
+
+models:
+  - name: stg_ieso__energy_demand_hourly
+    description: Clean staging view of hourly IESO demand data.
+
+    columns:
+      - name: demand_date
+        description: Calendar date associated with the demand hour.
+        data_tests:
+          - not_null
+
+      - name: hour_ending
+        description: IESO hour-ending value from 1 through 24.
+        data_tests:
+          - not_null
+
+      - name: market_demand_mw
+        data_tests:
+          - not_null
+
+      - name: ontario_demand_mw
+        data_tests:
+          - not_null
+
+  - name: stg_eccc__weather_hourly
+    description: Clean staging view of hourly ECCC weather observations.
+
+    columns:
+      - name: station_id
+        data_tests:
+          - not_null
+
+      - name: utc_timestamp
+        data_tests:
+          - not_null
+
+  - name: stg_ops__ingestion_runs
+    description: Clean staging view of operational ingestion history.
+
+    columns:
+      - name: ingestion_run_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: source_name
+        data_tests:
+          - not_null
+
+      - name: started_at
+        data_tests:
+          - not_null
+
+      - name: status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - running
+                  - completed
+                  - failed
+
+      - name: rows_received
+        data_tests:
+          - not_null
+
+      - name: rows_loaded
+        data_tests:
+          - not_null

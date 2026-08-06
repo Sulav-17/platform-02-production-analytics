@@ -5,3 +5,8 @@
 .pytest_cache/
 data/
 airflow/logs/
+
+# dbt Docker build artifacts
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/

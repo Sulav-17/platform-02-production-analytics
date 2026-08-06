@@ -308,3 +308,22 @@ This stops PostgreSQL without deleting the database data.
 - AWS mode downloads raw files into a temporary folder
 - Only one weather station is used
 - Scheduling and advanced monitoring will be added in the next project
+
+## dbt transformation layer
+
+The platform now includes a dbt transformation foundation.
+
+Current dbt models:
+
+- `stg_ieso__energy_demand_hourly`
+- `stg_eccc__weather_hourly`
+- `stg_ops__ingestion_runs`
+
+The staging models are created as PostgreSQL views in the
+`analytics_staging` schema. dbt tests validate source keys, required
+values, measurement ranges and ingestion-run consistency.
+
+Airflow runs `dbt build` after both electricity and weather data have
+been loaded successfully.
+
+See `docs/architecture/dbt-foundation.md` for the complete design.

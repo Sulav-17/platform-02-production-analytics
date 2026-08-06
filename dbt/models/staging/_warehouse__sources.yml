@@ -1,0 +1,49 @@
+version: 2
+
+sources:
+  - name: warehouse
+    description: Clean operational tables produced by the ingestion pipeline.
+    database: "{{ env_var('POSTGRES_DB', 'ontario_energy') }}"
+    schema: public
+
+    tables:
+      - name: energy_demand_hourly
+        description: Hourly IESO Ontario and market electricity demand.
+
+        columns:
+          - name: demand_date
+            data_tests:
+              - not_null
+
+          - name: hour_ending
+            data_tests:
+              - not_null
+
+      - name: weather_hourly
+        description: Hourly ECCC observations for Toronto City Centre.
+
+        columns:
+          - name: station_id
+            data_tests:
+              - not_null
+
+          - name: utc_timestamp
+            data_tests:
+              - not_null
+
+      - name: ingestion_runs
+        description: Operational history for electricity and weather ingestion runs.
+
+        columns:
+          - name: id
+            data_tests:
+              - not_null
+              - unique
+
+          - name: source_name
+            data_tests:
+              - not_null
+
+          - name: status
+            data_tests:
+              - not_null

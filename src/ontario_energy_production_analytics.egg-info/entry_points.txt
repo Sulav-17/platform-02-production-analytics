@@ -1,2 +1,0 @@
-[console_scripts]
-energy-pipeline = ontario_energy_warehouse.run_pipeline:run_pipeline

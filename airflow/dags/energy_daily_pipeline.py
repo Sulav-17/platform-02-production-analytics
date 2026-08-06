@@ -3,6 +3,7 @@ from airflow.sdk.exceptions import AirflowFailException
 
 import pendulum
 from airflow.sdk import Param, dag, get_current_context, task
+from airflow.providers.standard.operators.bash import BashOperator
 
 from ontario_energy_warehouse.failure_policy import (
     should_fail_first_attempt,
@@ -133,6 +134,17 @@ def energy_daily_pipeline():
     def cleanup():
         cleanup_raw_files()
 
+    dbt_build = BashOperator(
+        task_id="dbt_build",
+        bash_command=(
+            "dbt build "
+            "--project-dir /opt/airflow/project/dbt "
+            "--profiles-dir /opt/airflow/project/dbt"
+        ),
+        retries=DEFAULT_RETRIES,
+        retry_delay=DEFAULT_RETRY_DELAY,
+    )
+
     staged = prepare()
 
     ieso_downloaded = fetch_ieso()
@@ -147,6 +159,7 @@ def energy_daily_pipeline():
     ieso_downloaded >> ieso_loaded
     weather_downloaded >> weather_loaded
     [ieso_loaded, weather_loaded] >> cleanup_task
+    [ieso_loaded, weather_loaded] >> dbt_build
 
 
 energy_daily_pipeline()
