@@ -1,8 +1,12 @@
 from datetime import timedelta
+from airflow.sdk.exceptions import AirflowFailException
 
 import pendulum
 from airflow.sdk import Param, dag, get_current_context, task
 
+from ontario_energy_warehouse.failure_policy import (
+    should_fail_first_attempt,
+)
 from ontario_energy_warehouse.orchestration import (
     cleanup_raw_files,
     download_ieso,
@@ -46,6 +50,24 @@ DEFAULT_RETRY_DELAY = timedelta(minutes=2)
                 "Provide both dates or leave both blank."
             ),
         ),
+        "test_fail_weather_once": Param(
+            False,
+            type="boolean",
+            title="Test one weather retry",
+            description=(
+                "Manual testing only. Intentionally fails the first "
+                "fetch_weather attempt so Airflow retry behaviour can be verified."
+            ),
+        ),
+        "test_force_weather_failure": Param(
+            False,
+            type="boolean",
+            title="Test permanent weather failure",
+            description=(
+                "Manual testing only. Immediately fails fetch_weather "
+                "without retrying."
+            ),
+        ),
     },
 )
 def energy_daily_pipeline():
@@ -70,6 +92,23 @@ def energy_daily_pipeline():
     def fetch_weather():
         context = get_current_context()
         params = context["params"]
+        task_instance = context["ti"]
+
+        if should_fail_first_attempt(
+            enabled=params.get("test_force_weather_failure", False),
+            try_number=task_instance.try_number,
+        ):
+            raise AirflowFailException(
+                "Intentional permanent failure for Airflow recovery testing."
+            )
+
+        if should_fail_first_attempt(
+            enabled=params.get("test_fail_weather_once", False),
+            try_number=task_instance.try_number,
+        ):
+            raise RuntimeError(
+                "Intentional first-attempt failure for Airflow retry testing."
+            )
 
         download_weather(
             start_date=params.get("start_date"),
