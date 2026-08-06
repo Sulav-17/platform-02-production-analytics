@@ -70,3 +70,14 @@ def test_download_weather_requires_both_dates():
         orchestration.download_weather(
             start_date="2026-07-01",
         )
+
+
+def test_download_weather_rejects_reversed_range():
+    with pytest.raises(
+        ValueError,
+        match="end_date cannot be earlier than start_date",
+    ):
+        orchestration.download_weather(
+            start_date="2026-07-03",
+            end_date="2026-07-01",
+        )

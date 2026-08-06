@@ -60,6 +60,15 @@ def download_weather(
         else None
     )
 
+    if (
+        parsed_start is not None
+        and parsed_end is not None
+        and parsed_end < parsed_start
+    ):
+        raise ValueError(
+            "Weather end_date cannot be earlier than start_date."
+        )
+
     download_weather_backfill(
         start_date=parsed_start,
         end_date=parsed_end,
