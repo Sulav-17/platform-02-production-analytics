@@ -1,0 +1,122 @@
+version: 2
+
+models:
+
+  - name: dim_date
+    description: Calendar dimension used by analytical fact tables.
+
+    columns:
+      - name: date_key
+        data_tests:
+          - not_null
+          - unique
+
+      - name: date_day
+        data_tests:
+          - not_null
+          - unique
+
+
+  - name: dim_weather_station
+    description: Weather-station dimension.
+
+    columns:
+      - name: station_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: station_name
+        data_tests:
+          - not_null
+
+
+  - name: fct_energy_demand_hourly
+    description: One row per IESO electricity-demand hour.
+
+    columns:
+      - name: energy_demand_key
+        data_tests:
+          - not_null
+          - unique
+
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+      - name: demand_date
+        data_tests:
+          - not_null
+
+      - name: hour_ending
+        data_tests:
+          - not_null
+
+
+  - name: fct_weather_hourly
+    description: One row per station and hourly weather observation.
+
+    columns:
+      - name: weather_observation_key
+        data_tests:
+          - not_null
+          - unique
+
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+      - name: station_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_weather_station')
+                field: station_id
+
+      - name: utc_timestamp
+        data_tests:
+          - not_null
+
+
+  - name: mart_daily_energy_weather
+    description: Daily analytical mart combining electricity demand and Toronto weather.
+
+    columns:
+      - name: date_key
+        data_tests:
+          - not_null
+          - unique
+
+      - name: date_day
+        data_tests:
+          - not_null
+          - unique
+
+
+  - name: mart_pipeline_health
+    description: Most recent ingestion status for each pipeline source.
+
+    columns:
+      - name: source_name
+        data_tests:
+          - not_null
+          - unique
+
+      - name: latest_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - running
+                  - completed
+                  - failed
