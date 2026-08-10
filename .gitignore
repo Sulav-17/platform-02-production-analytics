@@ -41,3 +41,12 @@ dbt/dbt_packages/
 
 # Generated Python package metadata
 *.egg-info/
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.auto.tfvars
+crash.log

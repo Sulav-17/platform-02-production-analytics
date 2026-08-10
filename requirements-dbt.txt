@@ -1,1 +1,3 @@
-﻿dbt-postgres==1.11.0
+﻿dbt-core==1.11.0
+dbt-postgres==1.11.0
+dbt-redshift==1.11.0

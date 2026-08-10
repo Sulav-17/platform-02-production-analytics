@@ -12,7 +12,10 @@ select
     completed_at,
     status,
 
-    completed_at - started_at as run_duration,
+    {{ portable_duration_seconds(
+        'started_at',
+        'completed_at'
+    ) }} as run_duration_seconds,
 
     rows_received,
     rows_loaded,

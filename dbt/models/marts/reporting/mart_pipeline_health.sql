@@ -22,7 +22,7 @@ select
     started_at as latest_started_at,
     completed_at as latest_completed_at,
 
-    run_duration as latest_run_duration,
+    run_duration_seconds as latest_run_duration_seconds,
 
     rows_received as latest_rows_received,
     rows_loaded as latest_rows_loaded,

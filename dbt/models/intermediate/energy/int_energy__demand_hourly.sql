@@ -10,13 +10,17 @@ select
 
     hour_ending,
 
-    demand_date::timestamp
-        + make_interval(hours => hour_ending - 1)
-        as demand_hour_start_local,
+    {{ portable_dateadd(
+        'hour',
+        'hour_ending - 1',
+        'demand_date::timestamp'
+    ) }} as demand_hour_start_local,
 
-    demand_date::timestamp
-        + make_interval(hours => hour_ending)
-        as demand_hour_ending_local,
+    {{ portable_dateadd(
+        'hour',
+        'hour_ending',
+        'demand_date::timestamp'
+    ) }} as demand_hour_ending_local,
 
     market_demand_mw,
     ontario_demand_mw,

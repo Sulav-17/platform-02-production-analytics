@@ -18,16 +18,30 @@ with bounds as (
 
 ),
 
+numbers as (
+
+    {{ dbt.generate_series(10000) }}
+
+),
+
 calendar as (
 
     select
-        generate_series(
-            min_date::timestamp,
-            max_date::timestamp,
-            interval '1 day'
-        )::date as date_day
+        {{ portable_dateadd(
+            'day',
+            'generated_number - 1',
+            'min_date'
+        ) }}::date as date_day
 
     from bounds
+    cross join numbers
+
+    where
+        {{ portable_dateadd(
+            'day',
+            'generated_number - 1',
+            'min_date'
+        ) }}::date <= max_date
 
 )
 
@@ -41,7 +55,10 @@ select
     extract(month from date_day)::integer as month,
     extract(day from date_day)::integer as day_of_month,
 
-    extract(isodow from date_day)::integer as day_of_week,
+    case
+        when extract(dow from date_day)::integer = 0 then 7
+        else extract(dow from date_day)::integer
+    end as day_of_week,
 
     trim(to_char(date_day, 'Day')) as day_name,
     trim(to_char(date_day, 'Month')) as month_name,
@@ -49,7 +66,7 @@ select
     extract(week from date_day)::integer as week_of_year,
 
     case
-        when extract(isodow from date_day) in (6, 7)
+        when extract(dow from date_day)::integer in (0, 6)
             then true
         else false
     end as is_weekend
