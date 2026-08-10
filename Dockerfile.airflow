@@ -2,14 +2,22 @@
 
 COPY requirements-airflow.txt /tmp/requirements-airflow.txt
 COPY requirements-dbt.txt /tmp/requirements-dbt.txt
+COPY requirements-soda.txt /tmp/requirements-soda.txt
 
 RUN pip install --no-cache-dir \
     "apache-airflow==3.3.0" \
     -r /tmp/requirements-airflow.txt \
     -r /tmp/requirements-dbt.txt
 
+RUN pip install --no-cache-dir \
+    --pre \
+    --upgrade \
+    -i https://pypi.cloud.soda.io/simple \
+    -r /tmp/requirements-soda.txt
+
 COPY --chown=50000:0 pyproject.toml README.md /opt/airflow/project/
 COPY --chown=50000:0 src /opt/airflow/project/src
 COPY --chown=50000:0 dbt /opt/airflow/project/dbt
+COPY --chown=50000:0 soda /opt/airflow/project/soda
 
 RUN pip install --no-cache-dir --no-deps -e /opt/airflow/project

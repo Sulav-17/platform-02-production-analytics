@@ -1,0 +1,32 @@
+dataset: local_postgres/ontario_energy/analytics_marts/fct_energy_demand_hourly
+
+checks:
+  - row_count:
+
+columns:
+  - name: energy_demand_key
+    checks:
+      - missing:
+
+  - name: demand_date
+    checks:
+      - missing:
+
+  - name: hour_ending
+    checks:
+      - missing:
+      - invalid:
+          valid_min: 1
+          valid_max: 24
+
+  - name: market_demand_mw
+    checks:
+      - missing:
+      - invalid:
+          valid_min: 0.01
+
+  - name: ontario_demand_mw
+    checks:
+      - missing:
+      - invalid:
+          valid_min: 0.01

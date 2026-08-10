@@ -145,6 +145,26 @@ def energy_daily_pipeline():
         retry_delay=DEFAULT_RETRY_DELAY,
     )
 
+    soda_quality = BashOperator(
+        task_id="soda_quality",
+        bash_command=(
+            "set -e && "
+            "soda contract verify "
+            "--data-source /opt/airflow/project/soda/config/postgres.yml "
+            "--contract /opt/airflow/project/soda/contracts/energy_demand.yml "
+            "&& "
+            "soda contract verify "
+            "--data-source /opt/airflow/project/soda/config/postgres.yml "
+            "--contract /opt/airflow/project/soda/contracts/weather.yml "
+            "&& "
+            "soda contract verify "
+            "--data-source /opt/airflow/project/soda/config/postgres.yml "
+            "--contract /opt/airflow/project/soda/contracts/pipeline_health.yml"
+        ),
+        retries=1,
+        retry_delay=DEFAULT_RETRY_DELAY,
+    )
+
     staged = prepare()
 
     ieso_downloaded = fetch_ieso()
@@ -160,6 +180,7 @@ def energy_daily_pipeline():
     weather_downloaded >> weather_loaded
     [ieso_loaded, weather_loaded] >> cleanup_task
     [ieso_loaded, weather_loaded] >> dbt_build
+    dbt_build >> soda_quality
 
 
 energy_daily_pipeline()
