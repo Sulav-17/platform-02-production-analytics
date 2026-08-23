@@ -22,3 +22,11 @@ output "redshift_stage_bucket" {
 output "redshift_copy_role_arn" {
   value = aws_iam_role.redshift_s3_copy.arn
 }
+
+output "airflow_runtime_user_name" {
+  value = aws_iam_user.airflow_runtime.name
+}
+
+output "airflow_runtime_user_arn" {
+  value = aws_iam_user.airflow_runtime.arn
+}

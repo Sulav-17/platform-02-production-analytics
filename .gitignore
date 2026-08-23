@@ -50,3 +50,6 @@ dbt/dbt_packages/
 *.tfvars
 *.auto.tfvars
 crash.log
+
+# Redshift local export staging
+data/redshift_stage/
