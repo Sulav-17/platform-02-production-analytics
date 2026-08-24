@@ -1,0 +1,33 @@
+dataset: redshift_analytics/ontario_energy/analytics_marts/fct_weather_hourly
+
+checks:
+  - row_count:
+
+columns:
+  - name: weather_observation_key
+    checks:
+      - missing:
+
+  - name: station_id
+    checks:
+      - missing:
+
+  - name: utc_timestamp
+    checks:
+      - missing:
+
+  - name: relative_humidity_pct
+    checks:
+      - invalid:
+          valid_min: 0
+          valid_max: 100
+
+  - name: wind_speed_kmh
+    checks:
+      - invalid:
+          valid_min: 0
+
+  - name: precipitation_mm
+    checks:
+      - invalid:
+          valid_min: 0

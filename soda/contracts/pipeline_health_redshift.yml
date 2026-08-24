@@ -1,0 +1,39 @@
+dataset: redshift_analytics/ontario_energy/analytics_marts/mart_pipeline_health
+
+checks:
+  - row_count:
+      threshold:
+        must_be: 2
+
+  - freshness:
+      name: IESO pipeline completed recently
+      column: latest_completed_at
+      filter: "source_name = 'ieso_hourly_demand'"
+      threshold:
+        unit: hour
+        must_be_less_than: 36
+
+  - freshness:
+      name: Weather pipeline completed recently
+      qualifier: weather
+      column: latest_completed_at
+      filter: "source_name = 'eccc_hourly_weather'"
+      threshold:
+        unit: hour
+        must_be_less_than: 36
+
+columns:
+  - name: source_name
+    checks:
+      - missing:
+
+  - name: latest_status
+    checks:
+      - missing:
+      - invalid:
+          valid_values:
+            - completed
+
+  - name: latest_completed_at
+    checks:
+      - missing:

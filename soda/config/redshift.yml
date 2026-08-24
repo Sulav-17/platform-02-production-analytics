@@ -1,0 +1,9 @@
+type: redshift
+name: redshift_analytics
+
+connection:
+  host: ${env.REDSHIFT_HOST}
+  port: 5439
+  database: ${env.REDSHIFT_DATABASE}
+  user: ${env.SODA_REDSHIFT_USER}
+  password: ${env.SODA_REDSHIFT_PASSWORD}

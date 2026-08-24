@@ -1,1 +1,2 @@
 ﻿soda-postgres>4,<5
+soda-redshift>4,<5

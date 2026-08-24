@@ -1,6 +1,6 @@
 from datetime import timedelta
 from airflow.sdk.exceptions import AirflowFailException
-
+from ontario_energy_warehouse.redshift_loader import sync_postgres_to_redshift
 import pendulum
 from airflow.sdk import Param, dag, get_current_context, task
 from airflow.providers.standard.operators.bash import BashOperator
@@ -130,36 +130,44 @@ def energy_daily_pipeline():
     def store_weather():
         return load_weather()
 
+    @task(
+        retries=DEFAULT_RETRIES,
+        retry_delay=DEFAULT_RETRY_DELAY,
+    )
+    def redshift_sync():
+        return sync_postgres_to_redshift()
+
     @task
     def cleanup():
         cleanup_raw_files()
 
-    dbt_build = BashOperator(
-        task_id="dbt_build",
+    dbt_build_redshift = BashOperator(
+        task_id="dbt_build_redshift",
         bash_command=(
             "dbt build "
             "--project-dir /opt/airflow/project/dbt "
-            "--profiles-dir /opt/airflow/project/dbt"
+            "--profiles-dir /opt/airflow/project/dbt "
+            "--target redshift_dev"
         ),
         retries=DEFAULT_RETRIES,
         retry_delay=DEFAULT_RETRY_DELAY,
     )
 
-    soda_quality = BashOperator(
-        task_id="soda_quality",
+    soda_redshift = BashOperator(
+        task_id="soda_redshift",
         bash_command=(
             "set -e && "
             "soda contract verify "
-            "--data-source /opt/airflow/project/soda/config/postgres.yml "
-            "--contract /opt/airflow/project/soda/contracts/energy_demand.yml "
+            "--data-source /opt/airflow/project/soda/config/redshift.yml "
+            "--contract /opt/airflow/project/soda/contracts/energy_demand_redshift.yml "
             "&& "
             "soda contract verify "
-            "--data-source /opt/airflow/project/soda/config/postgres.yml "
-            "--contract /opt/airflow/project/soda/contracts/weather.yml "
+            "--data-source /opt/airflow/project/soda/config/redshift.yml "
+            "--contract /opt/airflow/project/soda/contracts/weather_redshift.yml "
             "&& "
             "soda contract verify "
-            "--data-source /opt/airflow/project/soda/config/postgres.yml "
-            "--contract /opt/airflow/project/soda/contracts/pipeline_health.yml"
+            "--data-source /opt/airflow/project/soda/config/redshift.yml "
+            "--contract /opt/airflow/project/soda/contracts/pipeline_health_redshift.yml"
         ),
         retries=1,
         retry_delay=DEFAULT_RETRY_DELAY,
@@ -173,14 +181,16 @@ def energy_daily_pipeline():
     ieso_loaded = store_ieso()
     weather_loaded = store_weather()
 
+    redshift_synced = redshift_sync()
     cleanup_task = cleanup()
 
     staged >> [ieso_downloaded, weather_downloaded]
     ieso_downloaded >> ieso_loaded
     weather_downloaded >> weather_loaded
     [ieso_loaded, weather_loaded] >> cleanup_task
-    [ieso_loaded, weather_loaded] >> dbt_build
-    dbt_build >> soda_quality
+    [ieso_loaded, weather_loaded] >> redshift_synced
+    redshift_synced >> dbt_build_redshift
+    dbt_build_redshift >> soda_redshift
 
 
 energy_daily_pipeline()
